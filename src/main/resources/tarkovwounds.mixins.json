@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "package": "com.tarkovwounds.mixin",
+  "mixins": [
+    "BulletMixin",
+    "ArrowMixin",
+    "GoreRayMixin",
+    "GoreDeathMixin"
+  ],
+  "client": [
+    "CrawlKeyMixin"
+  ]
+}

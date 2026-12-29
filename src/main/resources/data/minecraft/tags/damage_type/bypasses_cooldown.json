@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "tarkovwounds:blood_loss",
+    "tarkovwounds:organ_failure",
+    "tarkovwounds:give_up"
+  ]
+}

@@ -1,0 +1,138 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        fieldTest {
+            server()
+            gameDirectory = project.file(project.findProperty('testDir') ?: (project.hasProperty('withoutTacz') ? 'run-test-vanilla' : 'run-test-tacz'))
+            if (project.hasProperty('cleanMinecraft')) systemProperty 'connector.clean.path', project.property('cleanMinecraft')
+            systemProperty 'neoforge.gameTestServer', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'tw.test.tacz', (!project.hasProperty('withoutTacz')).toString()
+        }
+
+        client {
+            client()
+            if (project.hasProperty('cleanMinecraft')) systemProperty 'connector.clean.path', project.property('cleanMinecraft')
+            if (project.hasProperty('smoke')) systemProperty 'tw.smoke','true'
+            gameDirectory = project.file(project.findProperty('clientDir') ?: 'run-client')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // TACZ is an optional hard integration target. It is present at compile time and in the
+    // development runtime, but production loading is guarded so the mod still runs without it.
+    def tacz = project.findProperty('taczJar') ?: 'libs/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar'
+    compileOnly files(tacz)
+    if (!project.hasProperty('withoutTacz')) localRuntime files(tacz)
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+sourceSets.main.resources.exclude('**/*.bbmodel')
+sourceSets.main.resources.exclude('**/*.psd')
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.named('jar', Jar) {
+    exclude 'com/tarkovwounds/client/WorldCheck*.class', 'com/tarkovwounds/FieldTests*.class', 'com/tarkovwounds/client/ChartPreview*.class',
+            'data/tarkovwounds/structure/field.nbt'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : mod_name,
+                'Implementation-Version': mod_version,
+                'Implementation-Vendor' : mod_authors,
+        ])
+    }
+}
+
+// Opt-in integration fixtures. The release JAR is always built without -PgameTests.
+if (project.hasProperty('gameTests')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.resources.srcDir 'src/gametest/resources'
+}
+
+if (project.hasProperty('preview')) {
+    sourceSets.main.java.srcDir 'src/preview/java'
+}
+
+if (project.hasProperty('smoke')) sourceSets.main.java.srcDir 'src/smoke/java'

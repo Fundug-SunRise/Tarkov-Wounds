@@ -1,0 +1,29 @@
+{
+  "pain_groan_1": {
+    "subtitle": "subtitles.tarkovwounds.pain_groan",
+    "sounds": [
+      {
+        "name": "tarkovwounds:pain_groan_1",
+        "stream": false
+      }
+    ]
+  },
+  "pain_groan_2": {
+    "subtitle": "subtitles.tarkovwounds.pain_groan",
+    "sounds": [
+      {
+        "name": "tarkovwounds:pain_groan_2",
+        "stream": false
+      }
+    ]
+  },
+  "pain_groan_3": {
+    "subtitle": "subtitles.tarkovwounds.pain_groan",
+    "sounds": [
+      {
+        "name": "tarkovwounds:pain_groan_3",
+        "stream": false
+      }
+    ]
+  }
+}
