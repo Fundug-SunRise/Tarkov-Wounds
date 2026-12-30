@@ -43,6 +43,7 @@ public class TarkovWounds {
         gameBus.addListener(com.tarkovwounds.api.ProneState::clientTick);
         WoundsNetwork.register(modBus);
         ServerWoundHandler.init(modBus, gameBus);
+        gameBus.addListener(com.tarkovwounds.api.FieldAction::tick);
 
         boolean taczLoaded = ModList.get().isLoaded("tacz");
         if (taczLoaded) {
@@ -67,6 +68,7 @@ public class TarkovWounds {
     private static final class ClientHolder {
         static void init(IEventBus modBus, IEventBus gameBus, boolean taczLoaded) {
             TarkovWoundsClient.init(modBus, gameBus);
+            com.tarkovwounds.client.FieldItems.init(modBus,gameBus);
             modBus.addListener(com.tarkovwounds.client.ProneRenderer::bake);
             gameBus.addListener(com.tarkovwounds.client.ProneRenderer::renderProne);
             com.tarkovwounds.client.ClientModEvents.register(modBus);

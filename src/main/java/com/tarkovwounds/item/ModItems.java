@@ -3,7 +3,8 @@ package com.tarkovwounds.item;
 import com.tarkovwounds.core.Treatment;
 import com.tarkovwounds.TarkovWounds;
 import com.tarkovwounds.registry.ModEntities;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -11,7 +12,6 @@ import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -49,7 +49,19 @@ public final class ModItems {
      */
     @SuppressWarnings("deprecation") // SpawnEggItem(EntityType, int, int, Properties) is the 1.21.1 constructor
     public static final DeferredItem<SpawnEggItem> TRAINING_DUMMY_SPAWN_EGG = ITEMS.register("training_dummy_spawn_egg",
-            () -> new SpawnEggItem(ModEntities.TRAINING_DUMMY.get(), 0x1B1B1F, 0xFF7A18, new Item.Properties()));
+            () -> new SpawnEggItem(ModEntities.TRAINING_DUMMY.get(), 0x1B1B1F, 0xFF7A18, new Item.Properties()) {
+                @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext c) {
+                    var r=super.useOn(c);
+                    if(r.consumesAction()) com.tarkovwounds.api.FieldAction.startDummy(c.getPlayer());
+                    return r;
+                }
+                @Override public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(
+                        net.minecraft.world.level.Level l,net.minecraft.world.entity.player.Player p,net.minecraft.world.InteractionHand h) {
+                    var r=super.use(l,p,h);
+                    if(r.getResult().consumesAction()) com.tarkovwounds.api.FieldAction.startDummy(p);
+                    return r;
+                }
+            });
 
     private static DeferredItem<Item> register(Treatment kind, int maxStackSize) {
         return ITEMS.register(kind.id(), () -> new MedicalItem(kind, new Item.Properties().stacksTo(maxStackSize)));
@@ -62,23 +74,25 @@ public final class ModItems {
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         MENUS.register(modBus);
-        modBus.addListener(ModItems::onBuildCreativeTabContents);
+        TABS.register(modBus);
     }
 
-    private static void onBuildCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
-        if (CreativeModeTabs.COMBAT.equals(event.getTabKey())) {
-            event.accept(BANDAGE.get());
-            event.accept(TOURNIQUET.get());
-            event.accept(SMALL_CASE.get());
-            event.accept(LARGE_CASE.get());
-            event.accept(DRESSING.get());
-            event.accept(SURGICAL_KIT.get());
-            event.accept(SPLINT.get());
-            event.accept(SALINE.get());
-            event.accept(BLOOD_BAG.get());
-            event.accept(PAINKILLER.get());
-            event.accept(ADRENALINE.get());
-            event.accept(TRAINING_DUMMY_SPAWN_EGG.get());
-        }
-    }
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,TarkovWounds.MOD_ID);
+    public static final Supplier<CreativeModeTab> MEDICINE = TABS.register("medicine", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.tarkovwounds.medicine"))
+            .icon(() -> LARGE_CASE.get().getDefaultInstance())
+            .displayItems((parameters,output) -> {
+                output.accept(BANDAGE.get());
+                output.accept(TOURNIQUET.get());
+                output.accept(SMALL_CASE.get());
+                output.accept(LARGE_CASE.get());
+                output.accept(DRESSING.get());
+                output.accept(SURGICAL_KIT.get());
+                output.accept(SPLINT.get());
+                output.accept(SALINE.get());
+                output.accept(BLOOD_BAG.get());
+                output.accept(PAINKILLER.get());
+                output.accept(ADRENALINE.get());
+                output.accept(TRAINING_DUMMY_SPAWN_EGG.get());
+            }).build());
 }

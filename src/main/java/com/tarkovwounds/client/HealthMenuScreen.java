@@ -314,7 +314,7 @@ public final class HealthMenuScreen extends Screen {
                     if (target != null) {
                         WoundsNetwork.sendMenuTreatment(action.kind(), selectedPart, target);
                         playClick();
-                        if (action.kind()==Treatment.BANDAGE || action.kind()==Treatment.TOURNIQUET) onClose();
+                        onClose();
                     }
                     return true;
                 }

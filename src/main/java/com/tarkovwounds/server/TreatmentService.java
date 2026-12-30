@@ -1,6 +1,7 @@
 package com.tarkovwounds.server;
 
 import com.tarkovwounds.api.WoundAccess;
+import com.tarkovwounds.api.FieldAction;
 import com.tarkovwounds.config.TarkovConfig;
 import com.tarkovwounds.core.*;
 import com.tarkovwounds.item.MedicalSupplies;
@@ -54,6 +55,7 @@ public final class TreatmentService {
         ServerPlayer other = patient(user, id);
         if (other == null || !kind.needed(WoundAccess.get(other), part) || MedicalSupplies.find(user,kind) == null) return;
         tasks.put(user.getUUID(), new Task(id, user.position(), kind, part));
+        FieldAction.send(user,new FieldAction(kind.ordinal()+1,part.ordinal(),other.getId(),0));
         medic.setAction(kind, part, kind.useDurationTicks());
         medic.touch();
         ServerWoundHandler.sync(user);
@@ -62,6 +64,7 @@ public final class TreatmentService {
     public static void cancel(ServerPlayer user) {
         if (tasks.remove(user.getUUID()) == null) return;
         PlayerWounds medic = WoundAccess.get(user);
+        FieldAction.send(user,FieldAction.NONE);
         medic.setAction(null, null, 0);
         medic.touch();
         ServerWoundHandler.sync(user);
@@ -80,11 +83,15 @@ public final class TreatmentService {
         boolean moving = user.position().distanceToSqr(task.last) > 1.0e-6;
         task.last = user.position();
         boolean sprint = moving && user.isSprinting();
-        if (portable(task.kind) && sprint && task.zone.isLeg()) return;
+        if (portable(task.kind) && sprint && task.zone.isLeg()) {
+            broadcast(user,other,task);
+            return;
+        }
         task.progress += !portable(task.kind) || !moving ? TarkovConfig.TW_STATIONARYSPEED.get()
                 : sprint ? TarkovConfig.TW_SPRINTSPEED.get() : TarkovConfig.TW_WALKINGSPEED.get();
         int remaining = task.kind.useDurationTicks() - (int)Math.floor(task.progress + 1e-7);
         if (remaining > 0) {
+            if (remaining<=8 || (user.tickCount & 1)==0) broadcast(user,other,task);
             medic.setAction(task.kind, task.zone, remaining);
             medic.touch();
             return;
@@ -105,6 +112,11 @@ public final class TreatmentService {
         ServerWoundHandler.updateLegPenalty(other, target);
         ServerWoundHandler.sync(other);
         if (user != other) ServerWoundHandler.sendOtherHealth(user, task.receiver);
+    }
+
+    private static void broadcast(ServerPlayer user,ServerPlayer patient,Task task) {
+        FieldAction.send(user,new FieldAction(task.kind.ordinal()+1,task.zone.ordinal(),patient.getId(),
+                (float)(task.progress/task.kind.useDurationTicks())));
     }
 
     public static boolean reviveSelf(ServerPlayer player) {

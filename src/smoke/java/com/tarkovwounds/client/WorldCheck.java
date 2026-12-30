@@ -140,6 +140,8 @@ public final class WorldCheck {
                 shot="chart";
             }
             case 33 -> {
+                mc.gui.getChat().clearMessages(false);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.setScreen(null);
                 WoundsNetwork.sendMenuTreatment(Treatment.BANDAGE,BodyPart.LEFT_ARM,p.getUUID());
             }
@@ -148,6 +150,17 @@ public final class WorldCheck {
                 mc.options.keyShift.setDown(true);
             }
             case 48 -> mc.options.keyShift.setDown(false);
+            case 49,56,63 -> {
+                var a=FieldAction.of(p);
+                check(a.treatment()==Treatment.BANDAGE && a.progress()>0 && a.patient()==p.getId(),"synchronized bandage "+time);
+                shot="bandage"+time;
+            }
+            case 65 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 70 -> shot="observer";
+            case 88 -> {
+                check(FieldAction.of(p).tool()==0,"action restored");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
             case 95 -> {
                 check(!s.getLimb(BodyPart.LEFT_ARM).isBleeding() && p.getInventory().getItem(2).getCount()==1,"bandage and inventory synced");
                 check(!p.isCrouching(),"crouch released");
@@ -174,6 +187,11 @@ public final class WorldCheck {
             }
             case 165 -> {
                 check(s.isUnconscious() && ProneState.get(p)==ProneState.DOWN && p.getBbHeight()<.6,"unconscious shape synced");
+                check(ProneState.fall(p,0)>0 && ProneState.fall(p,0)<1,"interpolated collapse");
+                shot="fall";
+            }
+            case 175 -> {
+                check(ProneState.fall(p,0)==1,"collapse finished");
                 shot="down";
             }
             case 178 -> server(user->{
@@ -184,8 +202,22 @@ public final class WorldCheck {
                 check(!s.isUnconscious() && ProneState.get(p)==ProneState.NORMAL && p.getBbHeight()>1.6,"normal shape restored");
                 shot="awake";
             }
-            case 205 -> server(WorldCheck::probe);
-            case 235 -> {
+            case 200 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(user->user.getInventory().setItem(3,new ItemStack(ModItems.ADRENALINE.get())));
+            }
+            case 210 -> WoundsNetwork.sendMenuTreatment(Treatment.ADRENALINE,BodyPart.THORAX,p.getUUID());
+            case 219,223 -> {
+                check(FieldAction.of(p).treatment()==Treatment.ADRENALINE,"injection "+time);
+                shot="inject"+time;
+            }
+            case 242 -> {
+                check(p.getInventory().getItem(3).isEmpty() && FieldAction.of(p).tool()==0,"injection completed");
+                net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(p.level().enabledFeatures(),true,p.registryAccess());
+                check(ModItems.MEDICINE.get().getDisplayItems().size()==12,"creative tab has twelve items");
+            }
+            case 252 -> server(WorldCheck::probe);
+            case 279 -> {
                 done=true;
                 TarkovWounds.LOGGER.info("WORLD-CHECK FINISHED");
                 mc.level.disconnect();

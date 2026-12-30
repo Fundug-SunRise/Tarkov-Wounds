@@ -767,7 +767,7 @@ public final class ServerWoundHandler {
         KNOCKED_OUT.add(player.getUUID());
         if (player.isPassenger()) player.stopRiding();
         if (player.isSleeping()) player.stopSleepInBed(true, true);
-        ProneState.set(player, ProneState.DOWN);
+        ProneState.collapse(player);
         player.setSprinting(false);
         if (player.isUsingItem()) {
             player.stopUsingItem();

@@ -255,5 +255,6 @@
   "case.tarkovwounds.space": "Free %s inventory slots to separate these cases",
   "eye_condition.tarkovwounds.scarred": "Scarred",
   "field.tarkovwounds.walk": "Running pauses leg care",
-  "field.tarkovwounds.mobile": "Can move"
+  "field.tarkovwounds.mobile": "Can move",
+  "itemGroup.tarkovwounds.medicine": "Tarkov Wounds • Field Medicine"
 }

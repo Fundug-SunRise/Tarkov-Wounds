@@ -10,6 +10,6 @@
     "GoreDeathMixin"
   ],
   "client": [
-    "CrawlKeyMixin"
+    "CrawlKeyMixin", "MedicPoseMixin", "MedicItemMixin"
   ]
 }

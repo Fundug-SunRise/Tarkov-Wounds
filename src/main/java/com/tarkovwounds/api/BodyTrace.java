@@ -55,18 +55,20 @@ public final class BodyTrace {
         boolean crouch=!prone && !sitting && p.isCrouching();
         float yaw=p.yBodyRot*RAD;
         double size=Math.max(.01,p.getScale())*.9375/16;
-        BodyTrace trace=new BodyTrace(start,end,local(start,base,yaw,size,prone),local(end,base,yaw,size,prone));
         boolean down=ProneState.get(p)==ProneState.DOWN;
+        float fall=prone?ProneState.fall(p,0):0;
+        var rest=down?ProneState.rest(p):null;
+        BodyTrace trace=new BodyTrace(start,end,local(start,base,yaw,size,fall),local(end,base,yaw,size,fall));
         float phase=p.walkAnimation.position();
         float speed=Math.min(1,p.walkAnimation.speed());
         float tilt=crouch?.50f:0;
         double neck=crouch?19:24;
         double front=crouch?3:0;
         float headYaw=net.minecraft.util.Mth.wrapDegrees(p.getYHeadRot()-p.yBodyRot)*RAD;
-        if (prone) headYaw=down?1.37f:net.minecraft.util.Mth.clamp(headYaw,-.45f,.45f);
-        trace.box(HEAD,new Vec3(0,neck,prone?(down?-2.7:-3.1):front),
+        if (prone) headYaw=down?rest.cheek()*fall:net.minecraft.util.Mth.clamp(headYaw,-.45f,.45f);
+        trace.box(HEAD,new Vec3(0,neck,prone?(down?-2.7*fall:-3.1):front),
                 new AABB(-4,0,-4,4,8,4),new Vec3(0,24,0),
-                headYaw,prone?(down?-.08f:-.86f):p.getXRot()*RAD,0);
+                headYaw,prone?(down?-.08f*fall+.26f*Math.sin(fall*Math.PI):-.86f):p.getXRot()*RAD,0);
         for (BodyPart part:new BodyPart[]{THORAX,STOMACH}) {
             trace.box(part,new Vec3(0,neck,front),part==THORAX ? new AABB(-4,-7,-2,4,0,2)
                     : new AABB(-4,-12,-2,4,-7,2),new Vec3(0,24,0),0,tilt,0);
@@ -83,14 +85,14 @@ public final class BodyTrace {
             boolean gun=!(p.getMainHandItem().isEmpty()) && net.minecraft.core.registries.BuiltInRegistries.ITEM
                     .getKey(p.getMainHandItem().getItem()).getNamespace().equals("tacz");
             if (gun && !prone) arm=1.4-p.getXRot()*RAD;
-            double spread=prone?(down?(left?-.42:2.12):-sign*2.15-drag*.42):-sign*.06;
+            double spread=prone?(down?(left?rest.leftArm():rest.rightArm())*fall:-sign*2.15-drag*.42):-sign*.06;
             trace.box(left?LEFT_ARM:RIGHT_ARM,new Vec3(sign*5,neck-2,front),
                     new AABB(left?-1:-3,-10,-2,left?3:1,2,2),new Vec3(sign*5,22,0),
-                    gun&&!prone?sign*.28:0,prone?0:-arm,spread);
+                    gun&&!prone?sign*.28:0,down?-(left?.61:.69)*Math.sin(fall*Math.PI):prone?0:-arm,spread);
             trace.box(left?LEFT_LEG:RIGHT_LEG,new Vec3(sign*1.9,crouch?10:12,crouch?-4:0),
                     new AABB(-2,-12,-2,2,0,2),new Vec3(sign*1.9,12,0),
                     sitting?-sign*.31:0,prone?0:sitting?-1.41:-sign*stride*1.4,
-                    prone?(left?-.23:.13)+drag*.1:0);
+                    down?(left?rest.leftLeg():rest.rightLeg())*fall:prone?(left?-.23:.13)+drag*.1:0);
         }
         Hit h=trace.hit;
         return h==null?null:new Hit(h.part,h.eye,h.point,h.rest,h.direction,h.face,trace.second);
@@ -100,9 +102,13 @@ public final class BodyTrace {
         this.start=start; this.end=end; this.a=a; this.b=b;
     }
 
-    private static Vec3 local(Vec3 point,Vec3 base,float yaw,double size,boolean prone) {
+    private static Vec3 local(Vec3 point,Vec3 base,float yaw,double size,float fall) {
         Vec3 q=point.subtract(base).yRot(yaw);
-        if (prone) q=new Vec3(q.x,q.z+.94*size*16/.9375,.158*size*16/.9375-q.y);
+        if(fall>0) {
+            double a=fall*Math.PI/2,s=Math.sin(a),c=Math.cos(a);
+            double dy=q.y-.158*s*size*16/.9375,dz=q.z+.94*fall*size*16/.9375;
+            q=new Vec3(q.x,dy*c+dz*s,dz*c-dy*s);
+        }
         return q.scale(1/size);
     }
 

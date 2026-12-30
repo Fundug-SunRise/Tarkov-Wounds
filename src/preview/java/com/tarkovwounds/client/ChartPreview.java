@@ -49,10 +49,22 @@ public final class ChartPreview extends Screen {
             g.pose().translate(194,0,0);
             tray(g,6);
             g.pose().popPose();
+        } else if(frames>=55) {
+            int i=0;
+            for(var entry:ModItems.ITEMS.getEntries()){
+                g.pose().pushPose();
+                float k=Math.min(width/4f,height/3f)/18;
+                g.pose().translate(width/2f+(i%4-1.5f)*k*18,height/2f+(i/4-1)*k*18,0);
+                g.pose().scale(k,k,k);
+                g.renderItem(new ItemStack(entry.get()),-8,-8);
+                g.pose().popPose();
+                i++;
+            }
         } else {
+            for(int i=0;i<4;i++) {
             g.pose().pushPose();
-            g.pose().translate(width*0.5f,height*0.58f,100);
-            float size=Math.min(width*0.34f,height*0.56f);
+            g.pose().translate(width*(.25f+.5f*(i%2)),height*(.29f+.5f*(i/2)),100);
+            float size=Math.min(width*0.19f,height*0.32f);
             g.pose().scale(size,-size,size);
             g.pose().mulPose(Axis.XP.rotationDegrees(49));
             ProneRenderer.orient(g.pose(),-102);
@@ -61,10 +73,12 @@ public final class ChartPreview extends Screen {
             ProneRenderer.Body body=new ProneRenderer.Body(minecraft.getEntityModels().bakeLayer(ModelLayers.PLAYER),false);
             body.young=false;
             body.pose(true,0,0,1,0);
+            body.rest(com.tarkovwounds.api.ProneState.variant(i),1f);
             body.renderToBuffer(g.pose(),g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(DefaultPlayerSkin.getDefaultTexture())),
                     LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,-1);
             g.flush();
             g.pose().popPose();
+            }
         }
         frames++;
     }
@@ -84,7 +98,7 @@ public final class ChartPreview extends Screen {
         if (mc.getOverlay()!=null) return;
         if (mc.screen instanceof TitleScreen) mc.setScreen(new ChartPreview());
         else if (mc.screen instanceof ChartPreview test) {
-            if(test.frames==12 || test.frames==26 || test.frames==40 || test.frames==54) {
+            if(test.frames==12 || test.frames==26 || test.frames==40 || test.frames==54 || test.frames==62) {
                 try(var img=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                     img.writeToFile(new java.io.File(mc.gameDirectory,"chart-"+test.frames+".png"));
                 }
@@ -92,7 +106,7 @@ public final class ChartPreview extends Screen {
                 test.chart.mouseClicked(test.width/2.+35*scale,test.height/2.+16*scale,0);
                 test.medic.setAction(Treatment.STERILE_DRESSING,BodyPart.LEFT_ARM,25);
             }
-            if (test.frames>=55) mc.stop();
+            if (test.frames>=65) mc.stop();
         }
     }
 }

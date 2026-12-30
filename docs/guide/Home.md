@@ -1,6 +1,6 @@
 **English** · [Русский](Home-RU.md)
 
-# Tarkov Wounds 0.5.0
+# Tarkov Wounds 0.6.1
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21**
 
@@ -27,3 +27,13 @@
 ---
 
 [Modrinth](https://modrinth.com/mod/tarkov-wounds) · [Source](https://github.com/Fundug-SunRise/Tarkov-Wounds) · [Home](Home.md) · [Issues](https://github.com/Fundug-SunRise/Tarkov-Wounds/issues)
+
+## Treatment and unconsciousness
+
+Find the red kit tab in Creative mode. Start treatment with **H**. The chart closes so you can see your hands. Set `cameraMotion = 0.0` in the client config to disable camera sway.
+
+![Applying a bandage](../images/bandage.png)
+
+The server chooses one of four resting positions when a player loses consciousness.
+
+![Prone positions](../images/poses.png)

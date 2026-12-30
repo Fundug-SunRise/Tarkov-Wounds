@@ -136,3 +136,11 @@ if (project.hasProperty('preview')) {
 }
 
 if (project.hasProperty('smoke')) sourceSets.main.java.srcDir 'src/smoke/java'
+
+// Ship the Blockbench projects as client resources, including editable keyframe tracks.
+tasks.named('processResources') {
+    from('blockbench') {
+        include '*.bbmodel'
+        into 'assets/tarkovwounds/field'
+    }
+}

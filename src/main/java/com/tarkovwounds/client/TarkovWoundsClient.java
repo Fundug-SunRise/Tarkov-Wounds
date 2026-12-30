@@ -216,6 +216,7 @@ public final class TarkovWoundsClient {
         float motion = TarkovConfig.CAMERA_MOTION.get().floatValue();
         if (motion <= 0 || !TarkovConfig.ENABLED.get()) return;
         if (!state.isUnconscious()) {
+            MedicHands.camera(event,mc.player);
             float strain = Mth.clamp((visual.distress() - 30f) / 70f, 0, 1);
             float arm = 1 - Math.min(state.getLimb(BodyPart.LEFT_ARM).getHealthFraction(),
                     state.getLimb(BodyPart.RIGHT_ARM).getHealthFraction());
@@ -241,7 +242,9 @@ public final class TarkovWoundsClient {
         // Unconsciousness / critical condition: roll the camera over and drop the pitch; fades back smoothly on revive.
         float fade = visual.unconsciousFade() * motion;
         if (fade > CAMERA_FADE_EPSILON) {
-            float rollDirection = (player.getId() & 1) == 0 ? 1.0f : -1.0f;
+            float rollDirection = Math.signum(com.tarkovwounds.api.ProneState.rest(player).cheek());
+            float fall=com.tarkovwounds.api.ProneState.fall(player,event.getPartialTick() > 1 ? 1f : (float)event.getPartialTick());
+            fade*=fall;
             event.setRoll(event.getRoll() + UNCONSCIOUS_ROLL_DEGREES * fade * rollDirection);
             event.setPitch(Mth.clamp(event.getPitch() - UNCONSCIOUS_PITCH_DEGREES * fade, MIN_PITCH, MAX_PITCH));
         }

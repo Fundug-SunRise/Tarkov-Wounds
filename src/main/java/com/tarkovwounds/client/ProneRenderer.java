@@ -41,6 +41,13 @@ public final class ProneRenderer extends LivingEntityRenderer<AbstractClientPlay
 
     private ProneRenderer(EntityRendererProvider.Context context, boolean thin) {
         super(context, new Body(context.bakeLayer(thin ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), thin), 0.35f);
+        addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(this,context.getItemInHandRenderer()) {
+            @Override public void render(PoseStack stack,net.minecraft.client.renderer.MultiBufferSource buffer,int light,
+                       AbstractClientPlayer p,float swing,float amount,float pt,float age,float yaw,float pitch) {
+                if(com.tarkovwounds.api.FieldAction.of(p).tool()!=0 && ProneState.get(p)!=ProneState.DOWN)
+                    FieldItems.third(p,getModel(),stack,buffer,light);
+            }
+        });
         addLayer(new HumanoidArmorLayer<>(this,
             new HumanoidArmorModel<>(context.bakeLayer(thin ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
             new HumanoidArmorModel<>(context.bakeLayer(thin ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR)),
@@ -53,7 +60,11 @@ public final class ProneRenderer extends LivingEntityRenderer<AbstractClientPlay
 
     @Override protected void setupRotations(AbstractClientPlayer p, PoseStack stack, float age,
                                             float yaw, float partial, float scale) {
-        orient(stack, yaw);
+        float f=ProneState.fall(p,partial);
+        stack.mulPose(Axis.YP.rotationDegrees(180f-yaw));
+        float angle=f*Mth.HALF_PI;
+        stack.translate(0,.158*Mth.sin(angle),.94*f);
+        stack.mulPose(Axis.XP.rotation(-angle));
     }
 
     static void orient(PoseStack stack, float yaw) {
@@ -74,6 +85,11 @@ public final class ProneRenderer extends LivingEntityRenderer<AbstractClientPlay
         @Override public void setupAnim(AbstractClientPlayer p, float swing, float intensity, float age,
                                         float headYaw, float pitch) {
             pose(ProneState.get(p) == ProneState.DOWN, swing, intensity, age, headYaw);
+            if(ProneState.get(p)==ProneState.DOWN){
+                var r=ProneState.rest(p);
+                float f=ProneState.fall(p,age-p.tickCount);
+                rest(r,f);
+            } else FieldItems.pose(p,this);
             hat.visible = p.isModelPartShown(PlayerModelPart.HAT);
             jacket.visible = p.isModelPartShown(PlayerModelPart.JACKET);
             leftSleeve.visible = p.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
@@ -82,6 +98,23 @@ public final class ProneRenderer extends LivingEntityRenderer<AbstractClientPlay
             rightPants.visible = p.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
         }
 
+        void rest(ProneState.Rest r,float f){
+            float brace=Mth.sin(f*Mth.PI);
+            head.yRot=r.cheek()*f;
+            head.xRot=-.08f*f+.26f*brace;
+            head.z=2.7f*f;
+            leftArm.zRot=r.leftArm()*f;
+            rightArm.zRot=r.rightArm()*f;
+            leftArm.xRot=-.61f*brace;
+            rightArm.xRot=-.69f*brace;
+            leftLeg.zRot=r.leftLeg()*f;
+            rightLeg.zRot=r.rightLeg()*f;
+            hat.copyFrom(head);
+            leftSleeve.copyFrom(leftArm);
+            rightSleeve.copyFrom(rightArm);
+            leftPants.copyFrom(leftLeg);
+            rightPants.copyFrom(rightLeg);
+        }
         void pose(boolean down, float swing, float intensity, float age, float headYaw) {
             float drag = down ? 0 : Mth.sin(swing * 0.6f) * Math.min(intensity * 3, 1);
             body.resetPose();

@@ -20,7 +20,15 @@ public final class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, TarkovWounds.MOD_ID);
 
-    /** Only the public pose flag is visible to observers. Wound details stay owner-only. */
+    public static final Supplier<AttachmentType<com.tarkovwounds.api.FieldAction>> ACTION = ATTACHMENT_TYPES.register(
+            "field_action", () -> AttachmentType.builder(() -> com.tarkovwounds.api.FieldAction.NONE)
+                    .sync(com.tarkovwounds.api.FieldAction.CODEC).build());
+
+    public static final Supplier<AttachmentType<Long>> COLLAPSE = ATTACHMENT_TYPES.register(
+            "collapse", () -> AttachmentType.builder(() -> 0L)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
+    /** Wound details stay owner-only. */
     public static final Supplier<AttachmentType<Byte>> POSTURE = ATTACHMENT_TYPES.register(
             "posture", () -> AttachmentType.builder(() -> (byte) 0)
                     .sync(net.minecraft.network.codec.ByteBufCodecs.BYTE).build());

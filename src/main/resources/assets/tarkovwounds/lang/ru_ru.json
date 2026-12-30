@@ -255,5 +255,6 @@
   "case.tarkovwounds.space": "Для разделения аптечек нужно свободных ячеек — %s",
   "eye_condition.tarkovwounds.scarred": "Залечен",
   "field.tarkovwounds.walk": "Бег приостановит перевязку",
-  "field.tarkovwounds.mobile": "Можно двигаться"
+  "field.tarkovwounds.mobile": "Можно двигаться",
+  "itemGroup.tarkovwounds.medicine": "Tarkov Wounds • Медицина"
 }

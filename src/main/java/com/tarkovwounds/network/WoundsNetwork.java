@@ -24,7 +24,7 @@ import java.util.UUID;
  * </ul>
  */
 public final class WoundsNetwork {
-    public static final String PROTOCOL_VERSION = "4";
+    public static final String PROTOCOL_VERSION = "5";
 
     private WoundsNetwork() {
     }

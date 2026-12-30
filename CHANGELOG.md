@@ -1,3 +1,23 @@
+# Tarkov Wounds 0.6.1
+
+**Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21**
+
+Install 0.6.1 on the server and every client. Network protocol 5 replaces protocol 4. TaCZ remains optional.
+
+- Find all 12 items in the new medical tab in Creative mode. Each item has a pixel-textured 3D model.
+- Watch bandaging, injections and other treatments in first or third person. The server synchronizes treatment progress. Adjust camera movement with `cameraMotion`.
+- Unconscious players fall over 16 ticks and settle into one of four prone poses. Players already prone with TaCZ stay down.
+- Fixed missing particle textures for the large medical kit and sterile dressing.
+
+### Русский
+
+Установи 0.6.1 на сервер и все клиенты. Сетевой протокол обновлён до версии 5. TaCZ остаётся необязательным.
+
+- Во вкладке «Tarkov Wounds • Медицина» в творческом режиме доступны все 12 предметов с новыми пиксельными 3D-моделями.
+- Перевязка, уколы и другие процедуры видны от первого и третьего лица. Сервер синхронизирует ход лечения. Силу движения камеры можно настроить через `cameraMotion`.
+- При потере сознания персонаж падает за 16 тактов и принимает одну из четырёх поз на животе. Если персонаж уже лежит по TaCZ, повторного падения нет.
+- Исправлены текстуры частиц большой аптечки и стерильной повязки.
+
 # Tarkov Wounds 0.5.0
 
 Для Minecraft 1.21.1, NeoForge 21.1.268 и Java 21. В сетевой игре обновите сервер и клиент каждого игрока до 0.5.0. Формат сетевых сообщений изменился.

@@ -1,6 +1,6 @@
 [English](Home.md) · **Русский**
 
-# Tarkov Wounds 0.5.0
+# Tarkov Wounds 0.6.1
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21**
 
@@ -23,3 +23,13 @@
 ---
 
 [Modrinth](https://modrinth.com/mod/tarkov-wounds) · [Source](https://github.com/Fundug-SunRise/Tarkov-Wounds) · [Главная](Home-RU.md) · [Issues](https://github.com/Fundug-SunRise/Tarkov-Wounds/issues)
+
+## Лечение и потеря сознания
+
+Открой вкладку с красной аптечкой в творческом режиме. Начни лечение через **H**. Меню закроется, и ты увидишь работу рук. Чтобы отключить покачивание камеры, поставь `cameraMotion = 0.0` в клиентском конфиге.
+
+![Перевязка](../images/bandage.png)
+
+Сервер выбирает одну из четырёх поз при потере сознания.
+
+![Позы на животе](../images/poses.png)

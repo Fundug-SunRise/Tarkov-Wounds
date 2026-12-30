@@ -9,3 +9,4 @@ gradlew.bat text eol=crlf
 # Ship byte-identical resources on both Windows and Unix.
 src/main/resources/** -text
 src/main/templates/** -text
+blockbench/*.bbmodel -text
